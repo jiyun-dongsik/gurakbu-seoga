@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>구락부 서가</title>
+<meta name="description" content="빈티지 책방 분위기의 구락부 서가 홈 화면 앱">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#3a2b1d">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="구락부 서가">
+<style>
+  :root{
+    --paper:#f4e8d1;
+    --paper-deep:#ead9bb;
+    --ink:#2f2418;
+    --ink-soft:#6b5a45;
+    --green:#33463a;
+    --green-deep:#24322a;
+    --burgundy:#6b2b2b;
+    --brass:#b08a4a;
+    --brass-light:#d6b478;
+    --line:rgba(107,90,69,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:Georgia,"Nanum Myeongjo","Noto Serif KR","Times New Roman",serif;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(90% 60% at 50% 110%, rgba(58,43,29,.20) 0%, rgba(58,43,29,0) 65%),
+      repeating-linear-gradient(0deg, rgba(120,90,55,.045) 0 1px, rgba(120,90,55,0) 1px 4px),
+      linear-gradient(180deg,var(--paper) 0%,var(--paper-deep) 100%);
+    background-attachment:fixed;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{width:100%;max-width:420px;text-align:center}
+
+  /* ── 공통 장식 ── */
+  .rule{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    color:var(--brass);font-size:12px;letter-spacing:.32em;
+  }
+  .rule::before,.rule::after{
+    content:"";height:1px;width:52px;background:linear-gradient(90deg,rgba(176,138,74,0),var(--brass));
+  }
+  .rule::after{background:linear-gradient(90deg,var(--brass),rgba(176,138,74,0))}
+  .eyebrow{
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  /* ── 아이콘 액자 ── */
+  .frame{
+    position:relative;width:132px;height:132px;margin:0 auto 22px;
+    border-radius:22px;
+    background:#f7eedd;
+    padding:6px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.85) inset,
+      0 12px 26px rgba(58,43,29,.26),
+      0 2px 0 var(--brass) inset;
+    border:1px solid rgba(58,43,29,.18);
+  }
+  .frame img{
+    width:100%;height:100%;display:block;border-radius:16px;
+    object-fit:cover;
+  }
+
+  /* ── 제목 ── */
+  h1{
+    margin:0;
+    font-size:29px;
+    line-height:1.24;
+    letter-spacing:.06em;
+    font-weight:600;
+    color:var(--ink);
+    text-shadow:0 1px 0 rgba(255,255,255,.7);
+  }
+  .subtitle{
+    margin:10px auto 0;
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    letter-spacing:.02em;
+    word-break:keep-all;
+  }
+
+  /* ── 버튼 ── */
+  .actions{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+  .btn{
+    -webkit-appearance:none;appearance:none;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;
+    min-height:56px;
+    padding:15px 18px;
+    font-family:inherit;
+    font-size:16px;
+    letter-spacing:.03em;
+    border-radius:14px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    color:#f7ecda;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(0,0,0,.10) 100%),
+      linear-gradient(180deg,var(--green) 0%,var(--green-deep) 100%);
+    border:1px solid #1b2620;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.16) inset,
+      0 8px 18px rgba(36,50,42,.28);
+    font-weight:600;
+  }
+  .btn-primary[disabled]{filter:saturate(.5) brightness(.86);cursor:default}
+  .btn-ghost{
+    color:var(--ink);
+    background:linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.18) 100%);
+    border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 4px 10px rgba(58,43,29,.10);
+  }
+
+  /* ── 안내 상자 ── */
+  .guide{
+    margin-top:18px;
+    text-align:left;
+    padding:16px 18px;
+    border-radius:12px;
+    border:1px dashed var(--line);
+    background:rgba(255,255,255,.42);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset;
+  }
+  .guide .guide-title{
+    font-size:13px;font-weight:600;letter-spacing:.02em;margin:0 0 10px;
+    color:var(--burgundy);
+  }
+  .guide ol{margin:0;padding-left:19px}
+  .guide li{font-size:13.5px;line-height:1.85;color:var(--ink);word-break:keep-all}
+  .guide li + li{margin-top:5px}
+  .guide .key{
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    font-size:12.5px;
+    background:rgba(58,43,29,.08);
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:1px 6px;
+    white-space:nowrap;
+  }
+  .guide .hint{
+    display:block;margin-top:10px;font-size:12px;line-height:1.7;color:var(--ink-soft);
+  }
+
+  .note{
+    margin-top:22px;font-size:11.5px;line-height:1.7;letter-spacing:.04em;color:var(--ink-soft);
+  }
+
+  /* ── 상태별 표시 ── */
+  .screen{display:none}
+  html.standalone .screen-splash{display:block}
+  html.standalone .screen-guide{display:none}
+  html:not(.standalone) .screen-guide{display:block}
+  html:not(.standalone) .screen-splash{display:none}
+
+  /* 스플래시 */
+  .splash-icon{
+    width:104px;height:104px;margin:0 auto 26px;border-radius:18px;
+    overflow:hidden;
+    border:5px solid #f7eedd;
+    box-shadow:0 10px 24px rgba(58,43,29,.26);
+    animation:breathe 2.4s ease-in-out infinite;
+  }
+  .splash-icon img{width:100%;height:100%;display:block;object-fit:cover}
+  @keyframes breathe{
+    0%,100%{transform:scale(1);opacity:.96}
+    50%{transform:scale(1.035);opacity:1}
+  }
+  .dots::after{
+    content:"";
+    animation:dots 1.4s steps(4,end) infinite;
+  }
+  @keyframes dots{
+    0%{content:""}
+    25%{content:"·"}
+    50%{content:"··"}
+    75%{content:"···"}
+  }
+  .fallback{
+    margin-top:26px;
+    opacity:0;
+    transition:opacity .5s ease;
+  }
+  .fallback.show{opacity:1}
+  .fallback a{
+    color:var(--burgundy);
+    text-decoration:none;
+    border-bottom:1px solid rgba(107,43,43,.4);
+    padding-bottom:2px;
+    font-size:14px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .splash-icon{animation:none}
+  }
+</style>
+<script>
+  // 설치된 앱(standalone)으로 열렸는지 최대한 이른 시점에 판별해 화면 깜빡임을 막는다.
+  (function () {
+    try {
+      var mq = window.matchMedia;
+      var standalone =
+        (mq && mq('(display-mode: standalone)').matches) ||
+        (mq && mq('(display-mode: fullscreen)').matches) ||
+        (mq && mq('(display-mode: minimal-ui)').matches) ||
+        window.navigator.standalone === true;
+      if (standalone) document.documentElement.classList.add('standalone');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ 1) 설치된 앱으로 열렸을 때: 곧바로 서가로 이동 ══ -->
+  <section class="screen screen-splash" aria-live="polite">
+    <div class="splash-icon"><img src="./icon-192.png" alt="구락부 서가 아이콘"></div>
+    <div class="eyebrow" style="margin-bottom:12px">구락부 서가</div>
+    <h1 style="font-size:22px;letter-spacing:.04em">서가로 들어가는 중<span class="dots"></span></h1>
+    <p class="subtitle">잠시만 기다려 주세요.<br>자동으로 열리지 않으면 아래를 눌러 주세요.</p>
+    <div class="fallback" id="fallback">
+      <a id="splash-link" href="https://script.google.com/a/macros/kdu.ac.kr/s/AKfycbwS_IGlf1oeuTXYQZ5tuiMZ_JCA7xU0G7QG1E2UQFAmkCugEa7WtNozJXsRSYO-9qI7/exec">📖 구락부 서가 바로 열기</a>
+    </div>
+  </section>
+
+  <!-- ══ 2) 일반 브라우저에서 처음 열었을 때: 홈 화면 추가 안내 ══ -->
+  <section class="screen screen-guide">
+    <div class="rule" style="margin-bottom:22px">EST. 2026</div>
+    <div class="frame"><img src="./icon-512.png" alt="구락부 서가 앱 아이콘"></div>
+    <h1>구락부 서가</h1>
+    <p class="subtitle">홈 화면에 담아 두면<br>책방 문을 여는 것처럼 한 번에 열립니다.</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="install-btn" type="button">
+        <span aria-hidden="true">📲</span> 홈 화면에 추가하기
+      </button>
+      <a class="btn btn-ghost" id="open-btn" href="https://script.google.com/a/macros/kdu.ac.kr/s/AKfycbwS_IGlf1oeuTXYQZ5tuiMZ_JCA7xU0G7QG1E2UQFAmkCugEa7WtNozJXsRSYO-9qI7/exec">
+        <span aria-hidden="true">📖</span> 구락부 서가 바로 열기
+      </a>
+    </div>
+
+    <div class="guide" id="install-guide" hidden>
+      <p class="guide-title" id="guide-title">홈 화면에 추가하는 방법</p>
+      <ol id="guide-steps"></ol>
+      <span class="hint" id="guide-hint"></span>
+    </div>
+
+    <p class="note">한 번 추가하면 그다음부터는 아이콘만 눌러 서가가 바로 열립니다.</p>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TARGET = "https://script.google.com/a/macros/kdu.ac.kr/s/AKfycbwS_IGlf1oeuTXYQZ5tuiMZ_JCA7xU0G7QG1E2UQFAmkCugEa7WtNozJXsRSYO-9qI7/exec";
+
+  var isStandalone = document.documentElement.classList.contains("standalone");
+
+  /* ─────────────────────────────────────────────
+     A. 설치된 앱으로 열린 경우 → 즉시 서가로 이동
+     ───────────────────────────────────────────── */
+  if (isStandalone) {
+    document.getElementById("splash-link").setAttribute("href", TARGET);
+
+    // 이동이 늦어질 때를 대비해 안내 문구를 서서히 노출
+    setTimeout(function () {
+      var f = document.getElementById("fallback");
+      if (f) f.classList.add("show");
+    }, 1600);
+
+    // 화면이 먼저 그려진 뒤 곧바로 이동
+    requestAnimationFrame(function () {
+      try {
+        window.location.replace(TARGET);
+      } catch (e) {
+        window.location.href = TARGET;
+      }
+    });
+    return;
+  }
+
+  /* ─────────────────────────────────────────────
+     B. 일반 브라우저 → 홈 화면 추가 안내
+     ───────────────────────────────────────────── */
+  var installBtn = document.getElementById("install-btn");
+  var guideBox = document.getElementById("install-guide");
+  var guideTitle = document.getElementById("guide-title");
+  var guideSteps = document.getElementById("guide-steps");
+  var guideHint = document.getElementById("guide-hint");
+  var deferredPrompt = null;
+  var installed = false;
+
+  var ua = navigator.userAgent || "";
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isChrome = /Chrome\//i.test(ua) && !/SamsungBrowser|EdgA|OPR|Whale/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+
+  function step(text) {
+    var li = document.createElement("li");
+    li.innerHTML = text;
+    guideSteps.appendChild(li);
+  }
+
+  function showGuide() {
+    guideSteps.innerHTML = "";
+    guideHint.textContent = "";
+    guideTitle.textContent = "홈 화면에 추가하는 방법";
+
+    if (isSamsung) {
+      step("화면 <b>오른쪽 아래 <span class=\"key\">≡</span></b> (또는 <span class=\"key\">☰</span>) 메뉴를 누릅니다.");
+      step("<b>현재 페이지 추가</b>를 고릅니다.");
+      step("<b>홈 화면</b>을 선택한 뒤 <b>추가</b>를 누릅니다.");
+      guideHint.textContent = "이름은 그대로 두면 ‘구락부 서가’로 저장됩니다.";
+    } else if (isChrome && isAndroid) {
+      step("화면 <b>오른쪽 위 <span class=\"key\">⋮</span></b> 메뉴를 누릅니다.");
+      step("<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 고릅니다.");
+      step("<b>설치</b>(또는 <b>추가</b>)를 눌러 마무리합니다.");
+      guideHint.textContent = "‘앱 설치’가 보이지 않으면 ‘홈 화면에 추가’를 선택하세요.";
+    } else {
+      step("브라우저 메뉴를 엽니다. (삼성 인터넷 <span class=\"key\">≡</span> · 크롬 <span class=\"key\">⋮</span>)");
+      step("<b>현재 페이지 추가</b> 또는 <b>홈 화면에 추가</b>를 고릅니다.");
+      step("<b>홈 화면</b>을 선택하고 <b>추가</b>를 누릅니다.");
+      guideHint.textContent = "안드로이드 크롬·삼성 인터넷에서 가장 잘 동작합니다.";
+    }
+    guideBox.hidden = false;
+  }
+
+  // 설치 프롬프트를 잡아 둔다 (지원하는 브라우저에서만 발생)
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.disabled = false;
+    guideBox.hidden = true;
+  });
+
+  installBtn.addEventListener("click", function () {
+    if (installed) {
+      window.location.replace(TARGET);
+      return;
+    }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === "accepted") {
+          installBtn.innerHTML = '<span aria-hidden="true">✓</span> 설치되었습니다 · 서가 열기';
+          guideBox.hidden = true;
+        } else {
+          showGuide();
+        }
+        deferredPrompt = null;
+      }).catch(function () {
+        showGuide();
+      });
+      return;
+    }
+    showGuide();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    installed = true;
+    deferredPrompt = null;
+    guideBox.hidden = true;
+    installBtn.innerHTML = '<span aria-hidden="true">✓</span> 설치 완료 · 서가 열기';
+    installBtn.disabled = false;
+  });
+
+  // 서비스 워커 등록 (설치 조건 충족)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
