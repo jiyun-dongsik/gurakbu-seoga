@@ -19,12 +19,27 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+
+      // 이전 버전 워커가 물고 있던 옛 index.html 화면이 열려 있으면
+      // 새 파일로 한 번 새로고침해 즉시 이동하게 한다. (?setup=1 안내 화면은 제외)
+      try {
+        const list = await self.clients.matchAll({ type: "window" });
+        list.forEach((client) => {
+          if (
+            client.url.indexOf(self.registration.scope) === 0 &&
+            client.url.indexOf("setup=1") === -1
+          ) {
+            client.navigate(client.url).catch(() => {});
+          }
+        });
+      } catch (e) {}
+    })()
   );
 });
 
