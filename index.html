@@ -13,6 +13,12 @@
     window.__GURAKBU = { target: TARGET, setup: setup };
     if (setup) {
       document.documentElement.className += " setup";
+      // 홈 화면에 추가할 때 ?setup=1 이 함께 저장되지 않도록 주소를 기본 주소로 되돌려 둔다.
+      try {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      } catch (e) {}
     } else {
       try {
         window.location.replace(TARGET);
@@ -270,7 +276,7 @@
       <span class="hint" id="guide-hint"></span>
     </div>
 
-    <p class="note">이 안내 화면은 주소 끝에 <b>?setup=1</b> 을 붙였을 때만 보입니다.<br>평소에는 아이콘을 누르면 서가가 바로 열립니다.</p>
+    <p class="note">이 안내 화면은 주소 끝에 <b>?setup=1</b> 을 붙였을 때만 보입니다.<br>여기서 홈 화면에 추가하면 아이콘만 눌러도 서가가 바로 열립니다.</p>
   </section>
 
 </div>
